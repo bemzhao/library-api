@@ -9,7 +9,7 @@
 
 ## 数据库变化
 
-`members` 表新增两列（当前阶段仍用 `npm run db:reset` 重建）：
+`members` 表新增两列（当前阶段仍用 `pnpm db:reset` 重建）：
 
 - `password_hash TEXT NOT NULL`：`scrypt` 加盐哈希，格式 `scrypt$盐$哈希`
 - `role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'admin'))`

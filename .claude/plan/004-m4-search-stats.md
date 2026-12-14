@@ -58,7 +58,7 @@ CREATE INDEX idx_loans_borrowed ON loans(borrowed_at);
 - [x] 热门排行按借阅次数排序，`limit` 校验生效
 - [x] 总览统计数字与数据库一致
 - [x] `GET /members/:id/loans` 可用
-- [x] `npm run db:reset` 能创建新索引
+- [x] `pnpm db:reset` 能创建新索引
 
 ## 不在本期范围
 

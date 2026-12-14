@@ -10,7 +10,7 @@
 ## 完成内容
 
 - 7 张表：`authors`、`genres`、`books`、`book_genres`、`book_instances`、`members`、`loans`
-- `npm run db:reset`：删库重建并写入初始数据
+- `pnpm db:reset`：删库重建并写入初始数据
 - `GET /health`：健康检查
 - `GET /books?page=1&pageSize=10`：分页图书列表，联表作者、聚合分类
 - README + 首次提交 `c84d7e4`

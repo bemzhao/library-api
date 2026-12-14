@@ -6,7 +6,8 @@
 
 | 层 | 选择 | 说明 |
 |---|---|---|
-| 运行时 | Node.js 24（≥ 24.22.1） | |
+| 运行时 | Node.js 24（≥ 24.22.1） | 根目录 `.nvmrc` 固定为 `24.22.1` |
+| 包管理 | pnpm 12.29.0 | `packageManager` 字段锁定版本，可用 `corepack enable pnpm` 启用 |
 | Web 框架 | Express 5 | |
 | 数据库 | SQLite（better-sqlite3） | 本地零依赖、便于起步；后续迁移 PostgreSQL |
 | 数据访问 | 原生 SQL | 先理解 SQL，再考虑引入 ORM |
@@ -14,13 +15,15 @@
 
 ## 快速开始
 
-需要 Node.js ≥ 24.22.1（用 nvm 的话，项目根目录已提供 `.nvmrc`，执行 `nvm use` 即可）。
+环境要求：Node.js ≥ 24.22.1、pnpm 12.29.0（用 nvm 的话，项目根目录已提供 `.nvmrc`，执行 `nvm use` 即可；pnpm 可用 `corepack enable pnpm` 启用，`package.json` 的 `packageManager` 已锁定版本）。
 
 ```bash
-npm install
-npm run db:reset   # 重建数据库并写入初始数据（会清空现有数据）
-npm run dev        # http://localhost:3000
+pnpm install
+pnpm db:reset   # 重建数据库并写入初始数据（会清空现有数据）
+pnpm dev        # http://localhost:3000
 ```
+
+`pnpm-workspace.yaml` 中已允许原生依赖 `better-sqlite3` 执行安装/构建脚本。
 
 可选环境变量：
 
@@ -30,7 +33,7 @@ npm run dev        # http://localhost:3000
 
 ### 演示账号
 
-`npm run db:reset` 会写入以下账号（密码只保存 scrypt 哈希）：
+`pnpm db:reset` 会写入以下账号（密码只保存 scrypt 哈希）：
 
 | 邮箱 | 密码 | 角色 |
 |---|---|---|
@@ -107,7 +110,7 @@ curl -X POST http://localhost:3000/authors \
 
 - 部分唯一索引 `one_active_loan_per_instance` 保证同一副本同时最多只有一条未归还记录
 - 常用查询索引：图书作者、借阅会员、未归还到期时间、分类关联、副本所属图书、借阅副本、借阅时间
-- `npm run db:reset` 会重建全部表和索引
+- `pnpm db:reset` 会重建全部表和索引
 
 ## 接口约定
 
@@ -193,4 +196,4 @@ curl -X POST http://localhost:3000/authors \
 
 - 每完成一个可运行的小功能，提交一次
 - 修改表结构时，同步更新 `sql/schema.sql` 和本 README 的数据模型
-- 有真实数据之前，用 `npm run db:reset` 重建数据库；有真实数据之后，再引入迁移文件
+- 有真实数据之前，用 `pnpm db:reset` 重建数据库；有真实数据之后，再引入迁移文件
