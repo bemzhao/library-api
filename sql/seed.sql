@@ -21,9 +21,20 @@ INSERT INTO book_instances (book_id) VALUES
   (2), (2),  -- 活着 2 本
   (3);       -- 挪威的森林 1 本
 
-INSERT INTO members (name, email) VALUES
-  ('张三', 'zhangsan@example.com'),
-  ('李四', 'lisi@example.com');
+-- 演示账号（密码用 scrypt 加盐哈希存储）：
+-- 管理员 admin@example.com / admin123
+-- 会员   zhangsan@example.com / member123
+-- 会员   lisi@example.com / member123
+INSERT INTO members (name, email, password_hash, role) VALUES
+  ('张三', 'zhangsan@example.com',
+   'scrypt$7af0cc5ced1376e257d7f56b55a5a0da$115bd0c973942a5a8247149c6bbbdfb77fb9cef0a428247e718687af17ff5f8d3704994f6d6d20de7e20c242c935840817bb0ebbd6ae5af9410f292a5fa8cda1',
+   'member'),
+  ('李四', 'lisi@example.com',
+   'scrypt$7af0cc5ced1376e257d7f56b55a5a0da$115bd0c973942a5a8247149c6bbbdfb77fb9cef0a428247e718687af17ff5f8d3704994f6d6d20de7e20c242c935840817bb0ebbd6ae5af9410f292a5fa8cda1',
+   'member'),
+  ('管理员', 'admin@example.com',
+   'scrypt$1fee7f163fc4d94fd4f1ecf28839d8a1$4e3a1ba913b63b4b50e7b3507482f71c344e68424e55f5e50df25b5bf37f2198f798c99d4acc69faee128009bac6b8f28f18b8da2f134cf8cfd5d0af17369df0',
+   'admin');
 
 -- 张三借了《三体》第 1 本，30 天后到期
 INSERT INTO loans (book_instance_id, member_id, due_at)

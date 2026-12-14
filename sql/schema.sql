@@ -43,10 +43,13 @@ CREATE TABLE book_instances (
 
 -- 6. 会员
 CREATE TABLE members (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  name       TEXT NOT NULL,
-  email      TEXT NOT NULL UNIQUE,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role          TEXT NOT NULL DEFAULT 'member'
+                CHECK (role IN ('member', 'admin')),
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 -- 7. 借阅记录

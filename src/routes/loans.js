@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAuth } from '../auth.js';
 import db from '../db.js';
 import { httpError } from '../errors.js';
 import { listLoans, parseLoanStatus } from '../loan-query.js';
@@ -13,10 +14,21 @@ import {
 
 const router = Router();
 
-// 借书：POST /loans  { memberId, bookInstanceId, days? }
-router.post('/', (req, res) => {
+// 借书：POST /loans  { memberId?, bookInstanceId, days? }
+router.post('/', requireAuth, (req, res) => {
   const body = requireObjectBody(req.body);
-  const memberId = requireInt(body.memberId, 'memberId', { min: 1 });
+
+  // 普通会员只能给自己借（不传 memberId 默认就是自己）；管理员必须指定 memberId
+  let memberId;
+  if (req.user.role === 'admin') {
+    memberId = requireInt(body.memberId, 'memberId', { min: 1 });
+  } else if (body.memberId === undefined) {
+    memberId = req.user.id;
+  } else {
+    memberId = requireInt(body.memberId, 'memberId', { min: 1 });
+    if (memberId !== req.user.id) throw httpError(403, '只能为自己借书');
+  }
+
   const bookInstanceId = requireInt(body.bookInstanceId, 'bookInstanceId', { min: 1 });
   const days = optionalInt(body.days, 'days', { min: 1 }) ?? 30;
 
@@ -65,13 +77,16 @@ router.post('/', (req, res) => {
 });
 
 // 还书：POST /loans/:id/return
-router.post('/:id/return', (req, res) => {
+router.post('/:id/return', requireAuth, (req, res) => {
   const loanId = parseId(req.params.id, '借阅记录 id');
 
   // 更新借阅记录和副本状态必须在同一个事务里
   const returnLoan = db.transaction(() => {
     const loan = db.prepare('SELECT * FROM loans WHERE id = ?').get(loanId);
     if (!loan) throw httpError(404, '借阅记录不存在');
+    if (req.user.role !== 'admin' && loan.member_id !== req.user.id) {
+      throw httpError(403, '只能归还自己的借阅');
+    }
     if (loan.returned_at) throw httpError(409, '该记录已归还');
 
     // 条件更新：只有未归还的记录才能被更新
@@ -93,9 +108,18 @@ router.post('/:id/return', (req, res) => {
 });
 
 // 借阅列表：GET /loans?status=active|overdue|returned&memberId=1&page=1&pageSize=10
-router.get('/', (req, res) => {
+router.get('/', requireAuth, (req, res) => {
   const status = parseLoanStatus(req.query.status);
-  const memberId = parsePositiveIntQuery(req.query.memberId, 'memberId');
+  let memberId = parsePositiveIntQuery(req.query.memberId, 'memberId');
+
+  // 普通会员只能看自己的记录，管理员可以看全部或按 memberId 筛选
+  if (req.user.role !== 'admin') {
+    if (memberId !== undefined && memberId !== req.user.id) {
+      throw httpError(403, '只能查看自己的借阅记录');
+    }
+    memberId = req.user.id;
+  }
+
   const { page, pageSize, offset } = parsePagination(req.query);
   res.json(listLoans({ status, memberId, page, pageSize, offset }));
 });

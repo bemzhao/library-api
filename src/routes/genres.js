@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAdmin, requireAuth } from '../auth.js';
 import db from '../db.js';
 import { httpError } from '../errors.js';
 import { parseId, requireObjectBody, requireText } from '../validation.js';
@@ -29,7 +30,7 @@ router.get('/:id', (req, res) => {
 });
 
 // POST /genres  { name }
-router.post('/', (req, res) => {
+router.post('/', requireAuth, requireAdmin, (req, res) => {
   const body = requireObjectBody(req.body);
   const name = requireText(body.name, 'name', { maxLength: 100 });
   const existing = db.prepare('SELECT id FROM genres WHERE name = ?').get(name);
@@ -39,7 +40,7 @@ router.post('/', (req, res) => {
 });
 
 // PATCH /genres/:id  { name }
-router.patch('/:id', (req, res) => {
+router.patch('/:id', requireAuth, requireAdmin, (req, res) => {
   const id = parseId(req.params.id, '分类 id');
   findGenreOrThrow(id);
   const body = requireObjectBody(req.body);
@@ -53,7 +54,7 @@ router.patch('/:id', (req, res) => {
 });
 
 // DELETE /genres/:id：book_genres 有级联删除，会同时解除图书与分类的关联
-router.delete('/:id', (req, res) => {
+router.delete('/:id', requireAuth, requireAdmin, (req, res) => {
   const id = parseId(req.params.id, '分类 id');
   findGenreOrThrow(id);
   db.prepare('DELETE FROM genres WHERE id = ?').run(id);

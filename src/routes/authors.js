@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAdmin, requireAuth } from '../auth.js';
 import db from '../db.js';
 import { httpError } from '../errors.js';
 import { parseId, requireObjectBody, requireText } from '../validation.js';
@@ -29,7 +30,7 @@ router.get('/:id', (req, res) => {
 });
 
 // POST /authors  { name }
-router.post('/', (req, res) => {
+router.post('/', requireAuth, requireAdmin, (req, res) => {
   const body = requireObjectBody(req.body);
   const name = requireText(body.name, 'name', { maxLength: 100 });
   const info = db.prepare('INSERT INTO authors (name) VALUES (?)').run(name);
@@ -37,7 +38,7 @@ router.post('/', (req, res) => {
 });
 
 // PATCH /authors/:id  { name }
-router.patch('/:id', (req, res) => {
+router.patch('/:id', requireAuth, requireAdmin, (req, res) => {
   const id = parseId(req.params.id, '作者 id');
   findAuthorOrThrow(id);
   const body = requireObjectBody(req.body);
@@ -47,7 +48,7 @@ router.patch('/:id', (req, res) => {
 });
 
 // DELETE /authors/:id
-router.delete('/:id', (req, res) => {
+router.delete('/:id', requireAuth, requireAdmin, (req, res) => {
   const id = parseId(req.params.id, '作者 id');
   findAuthorOrThrow(id);
   const { count } = db

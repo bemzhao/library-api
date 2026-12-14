@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAdmin, requireAuth } from '../auth.js';
 import db from '../db.js';
 import { httpError } from '../errors.js';
 import { parseId, requireObjectBody, requireText } from '../validation.js';
@@ -15,7 +16,7 @@ function findInstanceOrThrow(id) {
 
 // PATCH /book-instances/:id  { status: "available" | "lost" }
 // 借出/归还只能通过 /loans 流程，避免状态和借阅记录对不上
-router.patch('/:id', (req, res) => {
+router.patch('/:id', requireAuth, requireAdmin, (req, res) => {
   const id = parseId(req.params.id, '副本 id');
   const instance = findInstanceOrThrow(id);
   const body = requireObjectBody(req.body);
@@ -37,7 +38,7 @@ router.patch('/:id', (req, res) => {
 });
 
 // DELETE /book-instances/:id：有借阅历史的副本不能删
-router.delete('/:id', (req, res) => {
+router.delete('/:id', requireAuth, requireAdmin, (req, res) => {
   const id = parseId(req.params.id, '副本 id');
   findInstanceOrThrow(id);
 

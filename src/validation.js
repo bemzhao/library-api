@@ -117,6 +117,23 @@ export function parseEmail(value) {
   return email;
 }
 
+// 密码只在注册/设置密码时校验强度；登录时只判断空不空，避免泄露规则
+export function parsePassword(value) {
+  if (value === undefined) {
+    throw httpError(400, '缺少必填字段：password');
+  }
+  if (typeof value !== 'string') {
+    throw httpError(400, 'password 必须是字符串');
+  }
+  if (value.length < 6 || value.length > 128) {
+    throw httpError(400, 'password 长度需为 6–128 位');
+  }
+  if (value.trim().length === 0) {
+    throw httpError(400, 'password 不能全为空格');
+  }
+  return value;
+}
+
 // 只接受正整数数组（去重），例如 genreIds: [1, 2]
 export function optionalIdArray(value, field, { maxItems = 50 } = {}) {
   if (value === undefined) return undefined;

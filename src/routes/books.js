@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAdmin, requireAuth } from '../auth.js';
 import db from '../db.js';
 import { httpError } from '../errors.js';
 import { paginationMeta, parsePagination } from '../pagination.js';
@@ -178,7 +179,7 @@ router.get('/:id', (req, res) => {
 });
 
 // POST /books  { title, authorId, summary?, genreIds?, copies? }
-router.post('/', (req, res) => {
+router.post('/', requireAuth, requireAdmin, (req, res) => {
   const body = requireObjectBody(req.body);
   const title = requireText(body.title, 'title', { maxLength: 200 });
   const authorId = requireInt(body.authorId, 'authorId', { min: 1 });
@@ -214,7 +215,7 @@ router.post('/', (req, res) => {
 });
 
 // PATCH /books/:id：支持局部更新，传了 genreIds 就整体替换分类
-router.patch('/:id', (req, res) => {
+router.patch('/:id', requireAuth, requireAdmin, (req, res) => {
   const id = parseId(req.params.id, '图书 id');
   findBookOrThrow(id);
   const body = requireObjectBody(req.body);
@@ -281,7 +282,7 @@ router.patch('/:id', (req, res) => {
 });
 
 // DELETE /books/:id：有借阅历史的图书不能删，避免历史记录失去关联
-router.delete('/:id', (req, res) => {
+router.delete('/:id', requireAuth, requireAdmin, (req, res) => {
   const id = parseId(req.params.id, '图书 id');
   findBookOrThrow(id);
 
@@ -302,7 +303,7 @@ router.delete('/:id', (req, res) => {
 });
 
 // POST /books/:id/instances  { count? }：给已有图书增加馆藏副本
-router.post('/:id/instances', (req, res) => {
+router.post('/:id/instances', requireAuth, requireAdmin, (req, res) => {
   const bookId = parseId(req.params.id, '图书 id');
   findBookOrThrow(bookId);
 

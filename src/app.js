@@ -1,5 +1,6 @@
 import express from 'express';
 import { errorHandler, notFound } from './errors.js';
+import authRouter from './routes/auth.js';
 import authorsRouter from './routes/authors.js';
 import booksRouter from './routes/books.js';
 import genresRouter from './routes/genres.js';
@@ -18,6 +19,7 @@ export function createApp() {
     res.json({ ok: true });
   });
 
+  app.use('/auth', authRouter);
   app.use('/authors', authorsRouter);
   app.use('/genres', genresRouter);
   app.use('/books', booksRouter);
