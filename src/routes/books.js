@@ -6,7 +6,10 @@ import {
   optionalIdArray,
   optionalInt,
   optionalText,
+  parseBooleanQuery,
   parseId,
+  parsePositiveIntQuery,
+  parseQueryString,
   requireInt,
   requireObjectBody,
   requireText,
@@ -74,11 +77,69 @@ function getBookDetail(id) {
   return { ...book, genres, instances };
 }
 
-// GET /books?page=1&pageSize=10
+// GET /books?q=&genreId=&authorId=&available=&page=1&pageSize=10
 router.get('/', (req, res) => {
   const { page, pageSize, offset } = parsePagination(req.query);
 
-  const { total } = db.prepare('SELECT COUNT(*) AS total FROM books').get();
+  const qRaw = parseQueryString(req.query.q, 'q');
+  let q;
+  if (qRaw !== undefined) {
+    q = qRaw.trim();
+    if (q.length > 100) throw httpError(400, 'q 长度不能超过 100');
+  }
+  const genreId = parsePositiveIntQuery(req.query.genreId, 'genreId');
+  const authorId = parsePositiveIntQuery(req.query.authorId, 'authorId');
+  const available = parseBooleanQuery(req.query.available, 'available');
+
+  const conditions = [];
+  const params = [];
+
+  if (q) {
+    // LIKE 里的 % 和 _ 是通配符，用户输入的要转义成普通字符
+    const escaped = q.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+    const pattern = `%${escaped}%`;
+    conditions.push(
+      `(b.title LIKE ? ESCAPE '\\'
+        OR a.name LIKE ? ESCAPE '\\'
+        OR EXISTS (
+          SELECT 1 FROM book_genres bg
+          JOIN genres g ON g.id = bg.genre_id
+          WHERE bg.book_id = b.id AND g.name LIKE ? ESCAPE '\\'
+        ))`
+    );
+    params.push(pattern, pattern, pattern);
+  }
+  if (genreId !== undefined) {
+    conditions.push(
+      'EXISTS (SELECT 1 FROM book_genres bg WHERE bg.book_id = b.id AND bg.genre_id = ?)'
+    );
+    params.push(genreId);
+  }
+  if (authorId !== undefined) {
+    conditions.push('b.author_id = ?');
+    params.push(authorId);
+  }
+  if (available === true) {
+    conditions.push(
+      "EXISTS (SELECT 1 FROM book_instances bi WHERE bi.book_id = b.id AND bi.status = 'available')"
+    );
+  }
+  if (available === false) {
+    conditions.push(
+      "NOT EXISTS (SELECT 1 FROM book_instances bi WHERE bi.book_id = b.id AND bi.status = 'available')"
+    );
+  }
+
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const { total } = db
+    .prepare(
+      `SELECT COUNT(*) AS total
+       FROM books b
+       JOIN authors a ON a.id = b.author_id
+       ${where}`
+    )
+    .get(...params);
 
   const rows = db
     .prepare(
@@ -95,10 +156,11 @@ router.get('/', (req, res) => {
          ) AS genres
        FROM books b
        JOIN authors a ON a.id = b.author_id
+       ${where}
        ORDER BY b.id
        LIMIT ? OFFSET ?`
     )
-    .all(pageSize, offset);
+    .all(...params, pageSize, offset);
 
   res.json({
     data: rows.map((row) => ({

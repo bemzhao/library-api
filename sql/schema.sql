@@ -69,3 +69,7 @@ CREATE UNIQUE INDEX one_active_loan_per_instance
 CREATE INDEX idx_books_author ON books(author_id);
 CREATE INDEX idx_loans_member ON loans(member_id);
 CREATE INDEX idx_loans_due ON loans(due_at) WHERE returned_at IS NULL;
+CREATE INDEX idx_book_genres_genre ON book_genres(genre_id);
+CREATE INDEX idx_book_instances_book ON book_instances(book_id);
+CREATE INDEX idx_loans_instance ON loans(book_instance_id);
+CREATE INDEX idx_loans_borrowed ON loans(borrowed_at);

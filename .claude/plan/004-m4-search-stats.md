@@ -1,6 +1,6 @@
 # 004 — M4 搜索与统计
 
-状态：进行中
+状态：已完成（2026-12-14）
 对应路线图：M4 搜索与统计
 
 ## 目标
@@ -52,13 +52,13 @@ CREATE INDEX idx_loans_borrowed ON loans(borrowed_at);
 
 ## 验收
 
-- [ ] `q` 能搜到书名、作者、分类名
-- [ ] `q` 中的 `%`、`_` 按普通字符处理
-- [ ] `genreId`、`authorId`、`available` 筛选正确，且能与 `q`、分页组合
-- [ ] 热门排行按借阅次数排序，`limit` 校验生效
-- [ ] 总览统计数字与数据库一致
-- [ ] `GET /members/:id/loans` 可用
-- [ ] `npm run db:reset` 能创建新索引
+- [x] `q` 能搜到书名、作者、分类名
+- [x] `q` 中的 `%`、`_` 按普通字符处理
+- [x] `genreId`、`authorId`、`available` 筛选正确，且能与 `q`、分页组合
+- [x] 热门排行按借阅次数排序，`limit` 校验生效
+- [x] 总览统计数字与数据库一致
+- [x] `GET /members/:id/loans` 可用
+- [x] `npm run db:reset` 能创建新索引
 
 ## 不在本期范围
 

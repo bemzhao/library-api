@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import db from '../db.js';
 import { httpError } from '../errors.js';
+import { listLoans, parseLoanStatus } from '../loan-query.js';
 import { paginationMeta, parsePagination } from '../pagination.js';
 import {
   optionalText,
@@ -28,6 +29,15 @@ router.get('/', (req, res) => {
     .prepare(`SELECT ${MEMBER_COLUMNS} FROM members ORDER BY id LIMIT ? OFFSET ?`)
     .all(pageSize, offset);
   res.json({ data: rows, pagination: paginationMeta(total, page, pageSize) });
+});
+
+// GET /members/:id/loans?status=&page=1&pageSize=10：某会员的借阅历史
+router.get('/:id/loans', (req, res) => {
+  const id = parseId(req.params.id, '会员 id');
+  findMemberOrThrow(id);
+  const status = parseLoanStatus(req.query.status);
+  const { page, pageSize, offset } = parsePagination(req.query);
+  res.json(listLoans({ status, memberId: id, page, pageSize, offset }));
 });
 
 // GET /members/:id
