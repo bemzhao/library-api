@@ -4,8 +4,9 @@
 
 - 项目说明、技术栈、数据模型、接口、路线图 → `README.md`
 - 分里程碑的详细计划 → `.claude/plan/`
-- 已完成：`001-m1-foundation.md`、`002-m2-loans.md`、`003-m3-admin-crud.md`、`004-m4-search-stats.md`、`005-m5-auth.md`
-- 下一步：M6 前端（独立仓库）、M7 工程化
+- 已完成：`001-m1-foundation.md`、`002-m2-loans.md`、`003-m3-admin-crud.md`、`004-m4-search-stats.md`、`005-m5-auth.md`、`006-m6-frontend.md`
+- 前端独立仓库：`../library-web`（Vite + React + TypeScript，已完成 M6）
+- 下一步：M7 工程化（日志、测试、迁移 PostgreSQL、Docker 部署）
 
 ## 关键事实
 
@@ -14,6 +15,7 @@
 - 本地端口 3000（可用 `PORT` 覆盖）；数据文件 `data/library.db`，不入库
 - 已实现游客/会员/管理员权限：JWT HS256（`JWT_SECRET`，7 天）+ scrypt 密码哈希；演示账号见 README
 - 代码按资源拆分在 `src/routes/`，入口 `src/index.js` 只负责监听，`src/app.js` 组装路由
+- CORS 默认允许 `http://localhost:5173`（`CORS_ORIGIN` 可覆盖），供 `../library-web` 本地联调
 
 ## 命令
 

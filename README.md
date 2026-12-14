@@ -26,6 +26,7 @@ npm run dev        # http://localhost:3000
 
 - `PORT`：监听端口，默认 `3000`
 - `JWT_SECRET`：JWT 签名密钥；不设置时会使用开发默认值并打印警告，生产环境务必设置
+- `CORS_ORIGIN`：允许跨域访问的前端地址，默认 `http://localhost:5173`（对应 `../library-web`）
 
 ### 演示账号
 
@@ -178,14 +179,14 @@ curl -X POST http://localhost:3000/authors \
 
 ## 路线图
 
-> 每个里程碑的详细计划放在 `.claude/plan/`：001–005（已完成）。
+> 每个里程碑的详细计划放在 `.claude/plan/`：001–006（已完成）。
 
 - [x] **M1 地基**：Express + SQLite、7 张表、图书列表接口
 - [x] **M2 借阅闭环**：借书 `POST /loans`、还书、逾期查询；事务与并发保护
 - [x] **M3 管理接口**：图书、作者、分类、会员的增删改查；参数校验；统一错误处理
 - [x] **M4 搜索与统计**：关键字搜索、热门排行、借阅历史；索引与查询优化
 - [x] **M5 登录鉴权**：会员登录、JWT、管理员与普通会员权限
-- [ ] **M6 前端**：Vite + React + TypeScript 最小页面（独立仓库）
+- [x] **M6 前端**：Vite + React + TypeScript 最小页面（独立仓库 `../library-web`）
 - [ ] **M7 工程化**：日志、测试、迁移到 PostgreSQL、Docker 部署
 
 ## 开发约定

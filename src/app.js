@@ -9,9 +9,22 @@ import loansRouter from './routes/loans.js';
 import membersRouter from './routes/members.js';
 import statsRouter from './routes/stats.js';
 
+const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
+
+// 本地前端和 API 不同端口，浏览器需要 CORS 响应头才允许跨域读取
+function cors(req, res, next) {
+  res.setHeader('Access-Control-Allow-Origin', CORS_ORIGIN);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+}
+
 export function createApp() {
   const app = express();
 
+  app.use(cors);
   app.use(express.json());
 
   // 健康检查：确认服务活着
